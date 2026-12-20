@@ -1,0 +1,227 @@
+{
+  "meta": {
+    "dataset_id": "sample-01",
+    "captured_at": "2026-12-13T10:00:00Z",
+    "contract_version": "2.0",
+    "labels_version": "demo-v1",
+    "metric_version": "1.0",
+    "simulated": true,
+    "filters": {
+      "project_id": 7,
+      "group_id": null,
+      "release_tag": "v1",
+      "start": null,
+      "end": null
+    },
+    "status": "ok"
+  },
+  "summary": {
+    "total_changes": 400,
+    "ai_changes": 150,
+    "human_changes": 200,
+    "unknown_changes": 50,
+    "ai_percentage": 37.5,
+    "human_percentage": 50,
+    "unknown_percentage": 12.5,
+    "total_mr": 4,
+    "incomplete_files": 0,
+    "incomplete_mr": 0
+  },
+  "agents": [
+    {
+      "author_id": 101,
+      "name": "Agent A",
+      "changes": 100,
+      "share_of_total": 25,
+      "total_mr": 1
+    },
+    {
+      "author_id": 103,
+      "name": "Agent B",
+      "changes": 50,
+      "share_of_total": 12.5,
+      "total_mr": 1
+    }
+  ],
+  "projects": [
+    {
+      "project_id": 7,
+      "name": "Shop",
+      "summary": {
+        "total_changes": 400,
+        "ai_changes": 150,
+        "human_changes": 200,
+        "unknown_changes": 50,
+        "ai_percentage": 37.5,
+        "human_percentage": 50,
+        "unknown_percentage": 12.5,
+        "total_mr": 4,
+        "incomplete_files": 0,
+        "incomplete_mr": 0
+      }
+    }
+  ],
+  "groups": [
+    {
+      "group_id": 2,
+      "name": "Demo",
+      "summary": {
+        "total_changes": 400,
+        "ai_changes": 150,
+        "human_changes": 200,
+        "unknown_changes": 50,
+        "ai_percentage": 37.5,
+        "human_percentage": 50,
+        "unknown_percentage": 12.5,
+        "total_mr": 4,
+        "incomplete_files": 0,
+        "incomplete_mr": 0
+      }
+    }
+  ],
+  "releases": [
+    {
+      "project_id": 7,
+      "tag": "v1",
+      "summary": {
+        "total_changes": 400,
+        "ai_changes": 150,
+        "human_changes": 200,
+        "unknown_changes": 50,
+        "ai_percentage": 37.5,
+        "human_percentage": 50,
+        "unknown_percentage": 12.5,
+        "total_mr": 4,
+        "incomplete_files": 0,
+        "incomplete_mr": 0
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "date": "2026-12-01",
+      "ai_changes": 100,
+      "human_changes": 0,
+      "unknown_changes": 0,
+      "ai_percentage": 100
+    },
+    {
+      "date": "2026-12-02",
+      "ai_changes": 0,
+      "human_changes": 200,
+      "unknown_changes": 0,
+      "ai_percentage": 0
+    },
+    {
+      "date": "2026-12-03",
+      "ai_changes": 50,
+      "human_changes": 0,
+      "unknown_changes": 0,
+      "ai_percentage": 100
+    },
+    {
+      "date": "2026-12-04",
+      "ai_changes": 0,
+      "human_changes": 0,
+      "unknown_changes": 50,
+      "ai_percentage": 0
+    }
+  ],
+  "merge_requests": [
+    {
+      "project_id": 7,
+      "mr_id": 1,
+      "author_id": 101,
+      "created_at": "2026-12-01T08:00:00Z",
+      "merged_at": "2026-12-01T10:00:00Z",
+      "web_url": "https://gitlab.example.org/demo/shop/-/merge_requests/1",
+      "category": "ai",
+      "label_source": "demo-v1",
+      "changes": 100,
+      "complete": true,
+      "release_tags": [
+        "v1"
+      ]
+    },
+    {
+      "project_id": 7,
+      "mr_id": 2,
+      "author_id": 102,
+      "created_at": "2026-12-02T08:00:00Z",
+      "merged_at": "2026-12-02T10:00:00Z",
+      "web_url": "https://gitlab.example.org/demo/shop/-/merge_requests/2",
+      "category": "human",
+      "label_source": "demo-v1",
+      "changes": 200,
+      "complete": true,
+      "release_tags": [
+        "v1"
+      ]
+    },
+    {
+      "project_id": 7,
+      "mr_id": 3,
+      "author_id": 103,
+      "created_at": "2026-12-03T08:00:00Z",
+      "merged_at": "2026-12-03T10:00:00Z",
+      "web_url": "https://gitlab.example.org/demo/shop/-/merge_requests/3",
+      "category": "ai",
+      "label_source": "demo-v1",
+      "changes": 50,
+      "complete": true,
+      "release_tags": [
+        "v1"
+      ]
+    },
+    {
+      "project_id": 7,
+      "mr_id": 4,
+      "author_id": 104,
+      "created_at": "2026-12-04T08:00:00Z",
+      "merged_at": "2026-12-04T10:00:00Z",
+      "web_url": "https://gitlab.example.org/demo/shop/-/merge_requests/4",
+      "category": "unknown",
+      "label_source": null,
+      "changes": 50,
+      "complete": true,
+      "release_tags": [
+        "v1"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "project_id": 7,
+      "mr_id": 1,
+      "path": "src/api.py",
+      "additions": 80,
+      "deletions": 20,
+      "complete": true
+    },
+    {
+      "project_id": 7,
+      "mr_id": 2,
+      "path": "src/orders.py",
+      "additions": 170,
+      "deletions": 30,
+      "complete": true
+    },
+    {
+      "project_id": 7,
+      "mr_id": 3,
+      "path": "tests/test_api.py",
+      "additions": 40,
+      "deletions": 10,
+      "complete": true
+    },
+    {
+      "project_id": 7,
+      "mr_id": 4,
+      "path": "src/cart.py",
+      "additions": 50,
+      "deletions": 0,
+      "complete": true
+    }
+  ],
+  "warnings": []
+}

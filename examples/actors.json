@@ -1,0 +1,33 @@
+{
+  "labels_version": "demo-v1",
+  "simulated": true,
+  "actors": [
+    {
+      "author_id": 101,
+      "type": "ai",
+      "name": "Agent A",
+      "role": "backend",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_to": null,
+      "source": "demo-v1"
+    },
+    {
+      "author_id": 102,
+      "type": "human",
+      "name": "Developer",
+      "role": "backend",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_to": null,
+      "source": "demo-v1"
+    },
+    {
+      "author_id": 103,
+      "type": "ai",
+      "name": "Agent B",
+      "role": "tests",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_to": null,
+      "source": "demo-v1"
+    }
+  ]
+}

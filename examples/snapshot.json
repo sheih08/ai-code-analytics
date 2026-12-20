@@ -1,0 +1,156 @@
+{
+  "contract_version": "2.0",
+  "captured_at": "2026-12-13T10:00:00Z",
+  "source": "https://gitlab.example.org",
+  "groups": [
+    {
+      "group_id": 2,
+      "name": "Demo",
+      "parent_id": null
+    }
+  ],
+  "projects": [
+    {
+      "project_id": 7,
+      "name": "Shop",
+      "group_id": 2
+    }
+  ],
+  "releases": [
+    {
+      "project_id": 7,
+      "tag": "v1",
+      "released_at": "2026-12-09T10:00:00Z",
+      "mr_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "membership_known": true
+    }
+  ],
+  "merge_requests": [
+    {
+      "project_id": 7,
+      "mr_id": 1,
+      "author_id": 101,
+      "state": "merged",
+      "target_branch": "main",
+      "created_at": "2026-12-01T08:00:00Z",
+      "merged_at": "2026-12-01T10:00:00Z",
+      "web_url": "https://gitlab.example.org/demo/shop/-/merge_requests/1",
+      "files_complete": true,
+      "files": [
+        {
+          "path": "src/api.py",
+          "additions": 80,
+          "deletions": 20,
+          "complete": true
+        }
+      ],
+      "merge_user_id": 106
+    },
+    {
+      "project_id": 7,
+      "mr_id": 2,
+      "author_id": 102,
+      "state": "merged",
+      "target_branch": "main",
+      "created_at": "2026-12-02T08:00:00Z",
+      "merged_at": "2026-12-02T10:00:00Z",
+      "web_url": "https://gitlab.example.org/demo/shop/-/merge_requests/2",
+      "files_complete": true,
+      "files": [
+        {
+          "path": "src/orders.py",
+          "additions": 170,
+          "deletions": 30,
+          "complete": true
+        }
+      ],
+      "merge_user_id": 106
+    },
+    {
+      "project_id": 7,
+      "mr_id": 3,
+      "author_id": 103,
+      "state": "merged",
+      "target_branch": "main",
+      "created_at": "2026-12-03T08:00:00Z",
+      "merged_at": "2026-12-03T10:00:00Z",
+      "web_url": "https://gitlab.example.org/demo/shop/-/merge_requests/3",
+      "files_complete": true,
+      "files": [
+        {
+          "path": "tests/test_api.py",
+          "additions": 40,
+          "deletions": 10,
+          "complete": true
+        }
+      ],
+      "merge_user_id": 106
+    },
+    {
+      "project_id": 7,
+      "mr_id": 4,
+      "author_id": 104,
+      "state": "merged",
+      "target_branch": "main",
+      "created_at": "2026-12-04T08:00:00Z",
+      "merged_at": "2026-12-04T10:00:00Z",
+      "web_url": "https://gitlab.example.org/demo/shop/-/merge_requests/4",
+      "files_complete": true,
+      "files": [
+        {
+          "path": "src/cart.py",
+          "additions": 50,
+          "deletions": 0,
+          "complete": true
+        }
+      ],
+      "merge_user_id": 106
+    },
+    {
+      "project_id": 7,
+      "mr_id": 5,
+      "author_id": 101,
+      "state": "opened",
+      "target_branch": "main",
+      "created_at": "2026-12-05T08:00:00Z",
+      "merged_at": null,
+      "web_url": "https://gitlab.example.org/demo/shop/-/merge_requests/5",
+      "files_complete": true,
+      "files": [
+        {
+          "path": "src/pending.py",
+          "additions": 90,
+          "deletions": 0,
+          "complete": true
+        }
+      ],
+      "merge_user_id": null
+    },
+    {
+      "project_id": 7,
+      "mr_id": 6,
+      "author_id": 102,
+      "state": "closed",
+      "target_branch": "main",
+      "created_at": "2026-12-06T08:00:00Z",
+      "merged_at": null,
+      "web_url": "https://gitlab.example.org/demo/shop/-/merge_requests/6",
+      "files_complete": true,
+      "files": [
+        {
+          "path": "src/discarded.py",
+          "additions": 90,
+          "deletions": 0,
+          "complete": true
+        }
+      ],
+      "merge_user_id": null
+    }
+  ],
+  "warnings": []
+}

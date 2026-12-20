@@ -1,0 +1,192 @@
+{
+  "contract_version": "2.0",
+  "captured_at": "2026-12-13T10:00:00Z",
+  "source": "https://gitlab.example.org",
+  "groups": [
+    {
+      "group_id": 2,
+      "name": "Demo",
+      "parent_id": null
+    }
+  ],
+  "projects": [
+    {
+      "project_id": 7,
+      "name": "Shop",
+      "group_id": 2
+    }
+  ],
+  "releases": [
+    {
+      "project_id": 7,
+      "tag": "v1",
+      "released_at": "2026-12-09T10:00:00Z",
+      "mr_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "membership_known": true
+    }
+  ],
+  "merge_requests": [
+    {
+      "project_id": 7,
+      "mr_id": 1,
+      "author_id": 101,
+      "state": "merged",
+      "target_branch": "main",
+      "created_at": "2026-12-01T08:00:00Z",
+      "merged_at": "2026-12-01T10:00:00Z",
+      "web_url": "https://gitlab.example.org/demo/shop/-/merge_requests/1",
+      "files_complete": true,
+      "files": [
+        {
+          "old_path": "src/api.py",
+          "new_path": "src/api.py",
+          "diff": "@@ -1,20 +1,80 @@\n-old_0 = 0\n-old_1 = 0\n-old_2 = 0\n-old_3 = 0\n-old_4 = 0\n-old_5 = 0\n-old_6 = 0\n-old_7 = 0\n-old_8 = 0\n-old_9 = 0\n-old_10 = 0\n-old_11 = 0\n-old_12 = 0\n-old_13 = 0\n-old_14 = 0\n-old_15 = 0\n-old_16 = 0\n-old_17 = 0\n-old_18 = 0\n-old_19 = 0\n+value_0 = 1\n+value_1 = 1\n+value_2 = 1\n+value_3 = 1\n+value_4 = 1\n+value_5 = 1\n+value_6 = 1\n+value_7 = 1\n+value_8 = 1\n+value_9 = 1\n+value_10 = 1\n+value_11 = 1\n+value_12 = 1\n+value_13 = 1\n+value_14 = 1\n+value_15 = 1\n+value_16 = 1\n+value_17 = 1\n+value_18 = 1\n+value_19 = 1\n+value_20 = 1\n+value_21 = 1\n+value_22 = 1\n+value_23 = 1\n+value_24 = 1\n+value_25 = 1\n+value_26 = 1\n+value_27 = 1\n+value_28 = 1\n+value_29 = 1\n+value_30 = 1\n+value_31 = 1\n+value_32 = 1\n+value_33 = 1\n+value_34 = 1\n+value_35 = 1\n+value_36 = 1\n+value_37 = 1\n+value_38 = 1\n+value_39 = 1\n+value_40 = 1\n+value_41 = 1\n+value_42 = 1\n+value_43 = 1\n+value_44 = 1\n+value_45 = 1\n+value_46 = 1\n+value_47 = 1\n+value_48 = 1\n+value_49 = 1\n+value_50 = 1\n+value_51 = 1\n+value_52 = 1\n+value_53 = 1\n+value_54 = 1\n+value_55 = 1\n+value_56 = 1\n+value_57 = 1\n+value_58 = 1\n+value_59 = 1\n+value_60 = 1\n+value_61 = 1\n+value_62 = 1\n+value_63 = 1\n+value_64 = 1\n+value_65 = 1\n+value_66 = 1\n+value_67 = 1\n+value_68 = 1\n+value_69 = 1\n+value_70 = 1\n+value_71 = 1\n+value_72 = 1\n+value_73 = 1\n+value_74 = 1\n+value_75 = 1\n+value_76 = 1\n+value_77 = 1\n+value_78 = 1\n+value_79 = 1\n",
+          "new_file": false,
+          "deleted_file": false,
+          "renamed_file": false,
+          "generated_file": false,
+          "collapsed": false,
+          "too_large": false,
+          "binary": false
+        }
+      ],
+      "merge_user_id": 106
+    },
+    {
+      "project_id": 7,
+      "mr_id": 2,
+      "author_id": 102,
+      "state": "merged",
+      "target_branch": "main",
+      "created_at": "2026-12-02T08:00:00Z",
+      "merged_at": "2026-12-02T10:00:00Z",
+      "web_url": "https://gitlab.example.org/demo/shop/-/merge_requests/2",
+      "files_complete": true,
+      "files": [
+        {
+          "old_path": "src/orders.py",
+          "new_path": "src/orders.py",
+          "diff": "@@ -1,30 +1,170 @@\n-old_0 = 0\n-old_1 = 0\n-old_2 = 0\n-old_3 = 0\n-old_4 = 0\n-old_5 = 0\n-old_6 = 0\n-old_7 = 0\n-old_8 = 0\n-old_9 = 0\n-old_10 = 0\n-old_11 = 0\n-old_12 = 0\n-old_13 = 0\n-old_14 = 0\n-old_15 = 0\n-old_16 = 0\n-old_17 = 0\n-old_18 = 0\n-old_19 = 0\n-old_20 = 0\n-old_21 = 0\n-old_22 = 0\n-old_23 = 0\n-old_24 = 0\n-old_25 = 0\n-old_26 = 0\n-old_27 = 0\n-old_28 = 0\n-old_29 = 0\n+value_0 = 1\n+value_1 = 1\n+value_2 = 1\n+value_3 = 1\n+value_4 = 1\n+value_5 = 1\n+value_6 = 1\n+value_7 = 1\n+value_8 = 1\n+value_9 = 1\n+value_10 = 1\n+value_11 = 1\n+value_12 = 1\n+value_13 = 1\n+value_14 = 1\n+value_15 = 1\n+value_16 = 1\n+value_17 = 1\n+value_18 = 1\n+value_19 = 1\n+value_20 = 1\n+value_21 = 1\n+value_22 = 1\n+value_23 = 1\n+value_24 = 1\n+value_25 = 1\n+value_26 = 1\n+value_27 = 1\n+value_28 = 1\n+value_29 = 1\n+value_30 = 1\n+value_31 = 1\n+value_32 = 1\n+value_33 = 1\n+value_34 = 1\n+value_35 = 1\n+value_36 = 1\n+value_37 = 1\n+value_38 = 1\n+value_39 = 1\n+value_40 = 1\n+value_41 = 1\n+value_42 = 1\n+value_43 = 1\n+value_44 = 1\n+value_45 = 1\n+value_46 = 1\n+value_47 = 1\n+value_48 = 1\n+value_49 = 1\n+value_50 = 1\n+value_51 = 1\n+value_52 = 1\n+value_53 = 1\n+value_54 = 1\n+value_55 = 1\n+value_56 = 1\n+value_57 = 1\n+value_58 = 1\n+value_59 = 1\n+value_60 = 1\n+value_61 = 1\n+value_62 = 1\n+value_63 = 1\n+value_64 = 1\n+value_65 = 1\n+value_66 = 1\n+value_67 = 1\n+value_68 = 1\n+value_69 = 1\n+value_70 = 1\n+value_71 = 1\n+value_72 = 1\n+value_73 = 1\n+value_74 = 1\n+value_75 = 1\n+value_76 = 1\n+value_77 = 1\n+value_78 = 1\n+value_79 = 1\n+value_80 = 1\n+value_81 = 1\n+value_82 = 1\n+value_83 = 1\n+value_84 = 1\n+value_85 = 1\n+value_86 = 1\n+value_87 = 1\n+value_88 = 1\n+value_89 = 1\n+value_90 = 1\n+value_91 = 1\n+value_92 = 1\n+value_93 = 1\n+value_94 = 1\n+value_95 = 1\n+value_96 = 1\n+value_97 = 1\n+value_98 = 1\n+value_99 = 1\n+value_100 = 1\n+value_101 = 1\n+value_102 = 1\n+value_103 = 1\n+value_104 = 1\n+value_105 = 1\n+value_106 = 1\n+value_107 = 1\n+value_108 = 1\n+value_109 = 1\n+value_110 = 1\n+value_111 = 1\n+value_112 = 1\n+value_113 = 1\n+value_114 = 1\n+value_115 = 1\n+value_116 = 1\n+value_117 = 1\n+value_118 = 1\n+value_119 = 1\n+value_120 = 1\n+value_121 = 1\n+value_122 = 1\n+value_123 = 1\n+value_124 = 1\n+value_125 = 1\n+value_126 = 1\n+value_127 = 1\n+value_128 = 1\n+value_129 = 1\n+value_130 = 1\n+value_131 = 1\n+value_132 = 1\n+value_133 = 1\n+value_134 = 1\n+value_135 = 1\n+value_136 = 1\n+value_137 = 1\n+value_138 = 1\n+value_139 = 1\n+value_140 = 1\n+value_141 = 1\n+value_142 = 1\n+value_143 = 1\n+value_144 = 1\n+value_145 = 1\n+value_146 = 1\n+value_147 = 1\n+value_148 = 1\n+value_149 = 1\n+value_150 = 1\n+value_151 = 1\n+value_152 = 1\n+value_153 = 1\n+value_154 = 1\n+value_155 = 1\n+value_156 = 1\n+value_157 = 1\n+value_158 = 1\n+value_159 = 1\n+value_160 = 1\n+value_161 = 1\n+value_162 = 1\n+value_163 = 1\n+value_164 = 1\n+value_165 = 1\n+value_166 = 1\n+value_167 = 1\n+value_168 = 1\n+value_169 = 1\n",
+          "new_file": false,
+          "deleted_file": false,
+          "renamed_file": false,
+          "generated_file": false,
+          "collapsed": false,
+          "too_large": false,
+          "binary": false
+        }
+      ],
+      "merge_user_id": 106
+    },
+    {
+      "project_id": 7,
+      "mr_id": 3,
+      "author_id": 103,
+      "state": "merged",
+      "target_branch": "main",
+      "created_at": "2026-12-03T08:00:00Z",
+      "merged_at": "2026-12-03T10:00:00Z",
+      "web_url": "https://gitlab.example.org/demo/shop/-/merge_requests/3",
+      "files_complete": true,
+      "files": [
+        {
+          "old_path": "tests/test_api.py",
+          "new_path": "tests/test_api.py",
+          "diff": "@@ -1,10 +1,40 @@\n-old_0 = 0\n-old_1 = 0\n-old_2 = 0\n-old_3 = 0\n-old_4 = 0\n-old_5 = 0\n-old_6 = 0\n-old_7 = 0\n-old_8 = 0\n-old_9 = 0\n+value_0 = 1\n+value_1 = 1\n+value_2 = 1\n+value_3 = 1\n+value_4 = 1\n+value_5 = 1\n+value_6 = 1\n+value_7 = 1\n+value_8 = 1\n+value_9 = 1\n+value_10 = 1\n+value_11 = 1\n+value_12 = 1\n+value_13 = 1\n+value_14 = 1\n+value_15 = 1\n+value_16 = 1\n+value_17 = 1\n+value_18 = 1\n+value_19 = 1\n+value_20 = 1\n+value_21 = 1\n+value_22 = 1\n+value_23 = 1\n+value_24 = 1\n+value_25 = 1\n+value_26 = 1\n+value_27 = 1\n+value_28 = 1\n+value_29 = 1\n+value_30 = 1\n+value_31 = 1\n+value_32 = 1\n+value_33 = 1\n+value_34 = 1\n+value_35 = 1\n+value_36 = 1\n+value_37 = 1\n+value_38 = 1\n+value_39 = 1\n",
+          "new_file": false,
+          "deleted_file": false,
+          "renamed_file": false,
+          "generated_file": false,
+          "collapsed": false,
+          "too_large": false,
+          "binary": false
+        }
+      ],
+      "merge_user_id": 106
+    },
+    {
+      "project_id": 7,
+      "mr_id": 4,
+      "author_id": 104,
+      "state": "merged",
+      "target_branch": "main",
+      "created_at": "2026-12-04T08:00:00Z",
+      "merged_at": "2026-12-04T10:00:00Z",
+      "web_url": "https://gitlab.example.org/demo/shop/-/merge_requests/4",
+      "files_complete": true,
+      "files": [
+        {
+          "old_path": "src/cart.py",
+          "new_path": "src/cart.py",
+          "diff": "@@ -0,0 +1,50 @@\n+value_0 = 1\n+value_1 = 1\n+value_2 = 1\n+value_3 = 1\n+value_4 = 1\n+value_5 = 1\n+value_6 = 1\n+value_7 = 1\n+value_8 = 1\n+value_9 = 1\n+value_10 = 1\n+value_11 = 1\n+value_12 = 1\n+value_13 = 1\n+value_14 = 1\n+value_15 = 1\n+value_16 = 1\n+value_17 = 1\n+value_18 = 1\n+value_19 = 1\n+value_20 = 1\n+value_21 = 1\n+value_22 = 1\n+value_23 = 1\n+value_24 = 1\n+value_25 = 1\n+value_26 = 1\n+value_27 = 1\n+value_28 = 1\n+value_29 = 1\n+value_30 = 1\n+value_31 = 1\n+value_32 = 1\n+value_33 = 1\n+value_34 = 1\n+value_35 = 1\n+value_36 = 1\n+value_37 = 1\n+value_38 = 1\n+value_39 = 1\n+value_40 = 1\n+value_41 = 1\n+value_42 = 1\n+value_43 = 1\n+value_44 = 1\n+value_45 = 1\n+value_46 = 1\n+value_47 = 1\n+value_48 = 1\n+value_49 = 1\n",
+          "new_file": true,
+          "deleted_file": false,
+          "renamed_file": false,
+          "generated_file": false,
+          "collapsed": false,
+          "too_large": false,
+          "binary": false
+        }
+      ],
+      "merge_user_id": 106
+    },
+    {
+      "project_id": 7,
+      "mr_id": 5,
+      "author_id": 101,
+      "state": "opened",
+      "target_branch": "main",
+      "created_at": "2026-12-05T08:00:00Z",
+      "merged_at": null,
+      "web_url": "https://gitlab.example.org/demo/shop/-/merge_requests/5",
+      "files_complete": true,
+      "files": [
+        {
+          "old_path": "src/pending.py",
+          "new_path": "src/pending.py",
+          "diff": "@@ -0,0 +1,90 @@\n+value_0 = 1\n+value_1 = 1\n+value_2 = 1\n+value_3 = 1\n+value_4 = 1\n+value_5 = 1\n+value_6 = 1\n+value_7 = 1\n+value_8 = 1\n+value_9 = 1\n+value_10 = 1\n+value_11 = 1\n+value_12 = 1\n+value_13 = 1\n+value_14 = 1\n+value_15 = 1\n+value_16 = 1\n+value_17 = 1\n+value_18 = 1\n+value_19 = 1\n+value_20 = 1\n+value_21 = 1\n+value_22 = 1\n+value_23 = 1\n+value_24 = 1\n+value_25 = 1\n+value_26 = 1\n+value_27 = 1\n+value_28 = 1\n+value_29 = 1\n+value_30 = 1\n+value_31 = 1\n+value_32 = 1\n+value_33 = 1\n+value_34 = 1\n+value_35 = 1\n+value_36 = 1\n+value_37 = 1\n+value_38 = 1\n+value_39 = 1\n+value_40 = 1\n+value_41 = 1\n+value_42 = 1\n+value_43 = 1\n+value_44 = 1\n+value_45 = 1\n+value_46 = 1\n+value_47 = 1\n+value_48 = 1\n+value_49 = 1\n+value_50 = 1\n+value_51 = 1\n+value_52 = 1\n+value_53 = 1\n+value_54 = 1\n+value_55 = 1\n+value_56 = 1\n+value_57 = 1\n+value_58 = 1\n+value_59 = 1\n+value_60 = 1\n+value_61 = 1\n+value_62 = 1\n+value_63 = 1\n+value_64 = 1\n+value_65 = 1\n+value_66 = 1\n+value_67 = 1\n+value_68 = 1\n+value_69 = 1\n+value_70 = 1\n+value_71 = 1\n+value_72 = 1\n+value_73 = 1\n+value_74 = 1\n+value_75 = 1\n+value_76 = 1\n+value_77 = 1\n+value_78 = 1\n+value_79 = 1\n+value_80 = 1\n+value_81 = 1\n+value_82 = 1\n+value_83 = 1\n+value_84 = 1\n+value_85 = 1\n+value_86 = 1\n+value_87 = 1\n+value_88 = 1\n+value_89 = 1\n",
+          "new_file": true,
+          "deleted_file": false,
+          "renamed_file": false,
+          "generated_file": false,
+          "collapsed": false,
+          "too_large": false,
+          "binary": false
+        }
+      ],
+      "merge_user_id": null
+    },
+    {
+      "project_id": 7,
+      "mr_id": 6,
+      "author_id": 102,
+      "state": "closed",
+      "target_branch": "main",
+      "created_at": "2026-12-06T08:00:00Z",
+      "merged_at": null,
+      "web_url": "https://gitlab.example.org/demo/shop/-/merge_requests/6",
+      "files_complete": true,
+      "files": [
+        {
+          "old_path": "src/discarded.py",
+          "new_path": "src/discarded.py",
+          "diff": "@@ -0,0 +1,90 @@\n+value_0 = 1\n+value_1 = 1\n+value_2 = 1\n+value_3 = 1\n+value_4 = 1\n+value_5 = 1\n+value_6 = 1\n+value_7 = 1\n+value_8 = 1\n+value_9 = 1\n+value_10 = 1\n+value_11 = 1\n+value_12 = 1\n+value_13 = 1\n+value_14 = 1\n+value_15 = 1\n+value_16 = 1\n+value_17 = 1\n+value_18 = 1\n+value_19 = 1\n+value_20 = 1\n+value_21 = 1\n+value_22 = 1\n+value_23 = 1\n+value_24 = 1\n+value_25 = 1\n+value_26 = 1\n+value_27 = 1\n+value_28 = 1\n+value_29 = 1\n+value_30 = 1\n+value_31 = 1\n+value_32 = 1\n+value_33 = 1\n+value_34 = 1\n+value_35 = 1\n+value_36 = 1\n+value_37 = 1\n+value_38 = 1\n+value_39 = 1\n+value_40 = 1\n+value_41 = 1\n+value_42 = 1\n+value_43 = 1\n+value_44 = 1\n+value_45 = 1\n+value_46 = 1\n+value_47 = 1\n+value_48 = 1\n+value_49 = 1\n+value_50 = 1\n+value_51 = 1\n+value_52 = 1\n+value_53 = 1\n+value_54 = 1\n+value_55 = 1\n+value_56 = 1\n+value_57 = 1\n+value_58 = 1\n+value_59 = 1\n+value_60 = 1\n+value_61 = 1\n+value_62 = 1\n+value_63 = 1\n+value_64 = 1\n+value_65 = 1\n+value_66 = 1\n+value_67 = 1\n+value_68 = 1\n+value_69 = 1\n+value_70 = 1\n+value_71 = 1\n+value_72 = 1\n+value_73 = 1\n+value_74 = 1\n+value_75 = 1\n+value_76 = 1\n+value_77 = 1\n+value_78 = 1\n+value_79 = 1\n+value_80 = 1\n+value_81 = 1\n+value_82 = 1\n+value_83 = 1\n+value_84 = 1\n+value_85 = 1\n+value_86 = 1\n+value_87 = 1\n+value_88 = 1\n+value_89 = 1\n",
+          "new_file": true,
+          "deleted_file": false,
+          "renamed_file": false,
+          "generated_file": false,
+          "collapsed": false,
+          "too_large": false,
+          "binary": false
+        }
+      ],
+      "merge_user_id": null
+    }
+  ],
+  "warnings": []
+}

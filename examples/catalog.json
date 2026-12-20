@@ -1,0 +1,27 @@
+{
+  "dataset_id": "sample-01",
+  "captured_at": "2026-12-13T10:00:00Z",
+  "simulated": true,
+  "projects": [
+    {
+      "project_id": 7,
+      "name": "Shop",
+      "group_id": 2
+    }
+  ],
+  "groups": [
+    {
+      "group_id": 2,
+      "name": "Demo",
+      "parent_id": null
+    }
+  ],
+  "releases": [
+    {
+      "project_id": 7,
+      "tag": "v1",
+      "released_at": "2026-12-09T10:00:00Z",
+      "membership_known": true
+    }
+  ]
+}
