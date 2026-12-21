@@ -192,6 +192,52 @@ def test_zero_states(service, count, expected):
     assert not view.get("plotly_chart")
 
 
+def test_missing_agent_breakdown_keeps_ai_drilldown(service):
+    report = service.get_report.return_value
+    report["agents"] = []
+    view = app()
+    assert not view.exception
+    facts = next(item.proto.body for item in view.get("html") if 'class="facts"' in item.proto.body)
+    assert "AI-агенты" not in facts
+    view.button(key="nav_smart_toy").click().run()
+    assert any("Разбивка по агентам пока недоступна" in item.value for item in view.info)
+    view.button(key="agents_show_ai").click().run()
+    assert not view.exception
+    assert view.dataframe[0].value["MR"].tolist() == ["!1", "!3"]
+    service.get_report.assert_called_once()
+
+
+def test_no_ai_records(service):
+    report = service.get_report.return_value
+    report["agents"] = []
+    report["summary"].update(ai_changes=0, ai_percentage=0, human_changes=350,
+                             human_percentage=87.5)
+    for mr in report["merge_requests"]:
+        if mr["category"] == "ai":
+            mr["category"] = "human"
+    view = app()
+    view.button(key="nav_smart_toy").click().run()
+    assert not view.exception
+    assert any("нет размеченных AI-агентов" in item.value for item in view.info)
+
+
+def test_same_agent_names_stay_distinct(service):
+    for agent in service.get_report.return_value["agents"]:
+        agent["name"] = "Agent"
+    view = app()
+    view.button(key="nav_smart_toy").click().run()
+    for identity in (101, 103):
+        assert any(f"Agent · ID {identity}" in row.value for row in view.text)
+    view.button(key="agent_103").click().run()
+    assert not view.exception
+    choices = view.selectbox(key="detail_author").options
+    assert len(choices) == len(set(choices))
+    assert "Agent · ID 103" in choices and "Agent · ID 101" in choices
+    assert view.dataframe[0].value["MR"].tolist() == ["!3"]
+    view.selectbox(key="detail_author").select(101).run()
+    assert view.dataframe[0].value["MR"].tolist() == ["!1"]
+
+
 def test_missing_settings(monkeypatch):
     for name in ("UC4_DB_PATH", "UC4_DATASET_ID", "UC4_DEMO"):
         monkeypatch.delenv(name, raising=False)

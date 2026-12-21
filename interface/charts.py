@@ -3,7 +3,7 @@ from datetime import date
 import plotly.graph_objects as go
 import streamlit as st
 
-from .filters import CATEGORIES, number, percent
+from .filters import CATEGORIES, author_label, number, percent
 from .styles import COLORS
 
 
@@ -93,6 +93,6 @@ def agent_bars(agents: list) -> None:
     ))
     fig.update_yaxes(type="category", autorange="reversed", fixedrange=True, automargin=True,
                      tickvals=[str(a["author_id"]) for a in agents],
-                     ticktext=[a["name"] for a in agents])
+                     ticktext=[author_label(a["author_id"], a["name"]) for a in agents])
     fig.update_xaxes(rangemode="tozero", fixedrange=True, gridcolor="#e8ebf3", automargin=True)
     _show(fig, max(145, 48 * len(agents) + 60))

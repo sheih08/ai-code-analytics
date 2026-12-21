@@ -12,7 +12,7 @@ import streamlit as st
 from . import charts
 from .details import open_detail, render_details, reset_detail
 from .filters import (
-    CATEGORIES, interval_name, make_filters, number, percent, scope_name, utc_text,
+    CATEGORIES, author_label, interval_name, make_filters, number, percent, scope_name, utc_text,
 )
 from .styles import COLORS, apply_styles
 
@@ -137,12 +137,22 @@ def _notices(report: dict) -> None:
                 st.text(" · ".join([*context, warning["message"]]))
 
 
+def _missing_agents(report: dict) -> bool:
+    return not report["agents"] and (
+        report["summary"]["ai_changes"] > 0
+        or any(mr["category"] == "ai" for mr in report["merge_requests"])
+    )
+
+
 def _overview(report: dict) -> None:
     summary = report["summary"]
     total = number(summary["total_changes"])
+    agents = "" if _missing_agents(report) else (
+        f'<span>AI-агенты · <b>{len(report["agents"])}</b></span>'
+    )
     st.html(f'<div class="facts"><span><b>{total}</b> операций</span>'
             f'<span><b>{number(summary["total_mr"])}</b> MR</span>'
-            f'<span>AI-агенты · <b>{len(report["agents"])}</b></span>'
+            f'{agents}'
             '<span>Операции = добавленные + удалённые строки</span></div>')
     for col, (key, name) in zip(st.columns(3), CATEGORIES.items()):
         with col.container(key="panel_card_" + key):
@@ -166,6 +176,11 @@ def _overview(report: dict) -> None:
 
 
 def _agents(report: dict) -> None:
+    if _missing_agents(report):
+        st.info("Разбивка по агентам пока недоступна.")
+        st.button("Показать MR категории AI", key="agents_show_ai",
+                  on_click=open_detail, args=("ai",))
+        return
     agents = sorted(report["agents"], key=lambda a: a["changes"] or 0, reverse=True)
     if not agents:
         st.info("В этой выборке нет размеченных AI-агентов.")
@@ -175,7 +190,8 @@ def _agents(report: dict) -> None:
         charts.agent_bars(agents)
         for agent in agents:
             label, action = st.columns([3, 1])
-            label.text(f"{agent['name']} · {number(agent['changes'])} операций · "
+            name = author_label(agent["author_id"], agent["name"])
+            label.text(f"{name} · {number(agent['changes'])} операций · "
                        f"{agent['total_mr']} MR · {percent(agent['share_of_total'])} всех изменений")
             action.button("Показать MR", key=f"agent_{agent['author_id']}",
                           on_click=open_detail, args=("ai", agent["author_id"]))

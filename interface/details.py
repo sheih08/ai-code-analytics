@@ -3,7 +3,7 @@ from html import escape
 import pandas as pd
 import streamlit as st
 
-from .filters import CATEGORIES, mr_key, number, select_details, utc_text, valid_url
+from .filters import CATEGORIES, author_label, mr_key, number, select_details, utc_text, valid_url
 
 
 def reset_detail(category=None, author=None) -> None:
@@ -36,9 +36,7 @@ def render_details(report: dict, projects: dict) -> None:
     names = {agent["author_id"]: agent["name"] for agent in report["agents"]}
 
     def author_name(identity):
-        if identity is None:
-            return "Автор неизвестен"
-        return names.get(identity) or f"ID {identity}"
+        return author_label(identity, names.get(identity))
 
     categories, authors, search = st.columns([1, 1, 1.4])
     category = categories.selectbox(

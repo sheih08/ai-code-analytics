@@ -5,6 +5,12 @@ from urllib.parse import urlsplit
 CATEGORIES = {"ai": "AI-агенты", "human": "Люди", "unknown": "Неизвестно"}
 
 
+def author_label(identity: int | None, name: str | None) -> str:
+    if identity is None:
+        return "Автор неизвестен"
+    return f"{name} · ID {identity}" if name else f"ID {identity}"
+
+
 def number(value: int | float | None) -> str:
     if value is None:
         return "—"
