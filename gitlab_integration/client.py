@@ -65,8 +65,9 @@ def _groups(api: GitLab, namespace: dict, warn) -> list:
 
 
 def _diffs(api: GitLab, path: str, iid: int, warn) -> tuple[list, bool]:
+    """В raw флаг описывает полноту перечня файлов, включая все страницы."""
     files = {}
-    complete = True
+    list_complete = True
     try:
         for row in api.rows(f"{path}/{iid}/diffs"):
             file = {key: row.get(key) for key in ("old_path", "new_path", "diff", "binary")}
@@ -74,26 +75,24 @@ def _diffs(api: GitLab, path: str, iid: int, warn) -> tuple[list, bool]:
             name = file["old_path"] if file["deleted_file"] else file["new_path"]
             if not name:
                 warn("incomplete_diff", "У файла отсутствует путь.", iid)
-                complete = False
+                list_complete = False
                 continue
             if name in files:
                 if files[name] != file:
                     raise ValueError("Противоречивые версии файла в одном MR.")
                 continue
+            # measure_snapshot проверяет diff после отбора путей. Преждевременный
+            # сброс флага сделал бы неполным даже MR с исключённым vendor-файлом.
             files[name] = file
-            missing = file["diff"] is None or file["collapsed"] or file["too_large"]
-            if missing and not (file["binary"] or file["generated_file"]):
-                complete = False
-                warn("incomplete_diff", "GitLab ограничил или пропустил diff.", iid, name)
     except AccessDenied as exc:
         if exc.status == 401:
             raise
         warn("incomplete_diff", "Нет доступа к изменениям этого MR.", iid)
-        complete = False
+        list_complete = False
     except RuntimeError as exc:
         warn("incomplete_diff", f"Неполный список файлов. {exc}", iid)
-        complete = False
-    return list(files.values()), complete
+        list_complete = False
+    return list(files.values()), list_complete
 
 
 def _merge_requests(api: GitLab, project_id: int, warn) -> dict:

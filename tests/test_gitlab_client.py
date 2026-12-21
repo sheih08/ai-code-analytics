@@ -89,12 +89,13 @@ def test_parent_and_paginated_diffs(pages):
     pages["/groups/1", 1] = response({"id": 1, "name": "Root"})
     pages[FIRST, 1].headers["Link"] = f'<{BASE}/api/v4{FIRST}?page=2>; rel="next"'
     pages[FIRST, 2] = response([{"new_path": "second.py", "too_large": True}])
-    data = fetch(pages)
+    data = fetch(pages, {"v1": [1, 2, 3, 4]})
     assert data["groups"][1]["name"] == "Root"
     mr = data["merge_requests"][0]
-    assert len(mr["files"]) == 2 and not mr["files_complete"]
+    assert len(mr["files"]) == 2 and mr["files_complete"]
     assert mr["files"][1]["diff"] is None
-    assert data["warnings"][0]["path"] == "second.py"
+    assert mr["files"][1]["too_large"]
+    assert not data["warnings"]
 
 
 def test_failed_diff_keeps_first_page_and_known_empty(pages):
@@ -124,7 +125,54 @@ def test_rename_and_missing_diff(pages):
     mr = fetch(pages)["merge_requests"][0]
     assert mr["files"][0]["diff"] == ""
     assert mr["files"][1]["diff"] is None
-    assert not mr["files_complete"]
+    assert mr["files"][1]["collapsed"] and mr["files_complete"]
+
+
+@pytest.mark.parametrize("name", ["vendor/lib.py", "docs/manual.md", "src/large.py"])
+def test_unavailable_content_keeps_known_file_in_raw_list(pages, name):
+    pages[FIRST, 1].json.return_value.append(
+        {"old_path": name, "new_path": name, "diff": None, "too_large": True}
+    )
+    raw = fetch(pages, {"v1": [1, 2, 3, 4]})
+    mr = raw["merge_requests"][0]
+    assert mr["files_complete"] and not raw["warnings"]
+    assert mr["files"][-1]["new_path"] == name
+    assert mr["files"][-1]["too_large"] and mr["files"][-1]["diff"] is None
+
+
+def test_missing_page_after_excluded_path_is_still_incomplete(pages):
+    pages[FIRST, 1] = response([{"new_path": "vendor/lib.py", "too_large": True}],
+                               **{"X-Next-Page": "2"})
+    pages[FIRST, 2] = response(None, 403)
+    raw = fetch(pages, {"v1": [1, 2, 3, 4]})
+    assert not raw["merge_requests"][0]["files_complete"]
+    assert raw["warnings"][0]["code"] == "incomplete_diff"
+    assert raw["warnings"][0]["mr_id"] == 1
+
+
+def test_missing_path_marks_list_incomplete(pages):
+    pages[FIRST, 1].json.return_value.append({"new_path": None, "diff": None})
+    raw = fetch(pages, {"v1": [1, 2, 3, 4]})
+    assert not raw["merge_requests"][0]["files_complete"]
+    assert raw["warnings"][0]["code"] == "incomplete_diff"
+
+
+@pytest.mark.parametrize("name, page_lost, complete, codes", [
+    ("vendor/lib.py", False, True, ["excluded_file"]),
+    ("src/large.py", False, False, ["incomplete_diff"]),
+    ("vendor/lib.py", True, False, ["excluded_file", "incomplete_diff"]),
+])
+def test_coverage_after_analytics_selection(pages, name, page_lost, complete, codes):
+    parser = pytest.importorskip("analytics.diff_parser", reason="Нужен парсер из PR № 1")
+    pages[FIRST, 1].json.return_value.append(
+        {"old_path": name, "new_path": name, "diff": None, "too_large": True}
+    )
+    if page_lost:
+        pages[FIRST, 1].headers["X-Next-Page"] = "2"
+        pages[FIRST, 2] = response(None, 403)
+    measured = parser.measure_snapshot(fetch(pages, {"v1": [1, 2, 3, 4]}))
+    assert measured["merge_requests"][0]["files_complete"] is complete
+    assert sorted(w["code"] for w in measured["warnings"]) == codes
 
 
 @pytest.mark.parametrize("status", [401, 403, 404, 302])
