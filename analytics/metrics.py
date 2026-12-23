@@ -163,9 +163,17 @@ def build_summary(
 
 def build_report(selection: dict[str, Any]) -> dict[str, Any]:
     """
-    Строит аналитический отчёт по переданной выборке selection.json.
+    Строит полный аналитический отчёт по переданной выборке selection.json.
     Не изменяет входной словарь и не обращается к внешним ресурсам.
     """
+    from analytics.aggregation import (
+        build_agents_breakdown,
+        build_groups_breakdown,
+        build_projects_breakdown,
+        build_releases_breakdown,
+        build_timeline_breakdown,
+    )
+
     if not isinstance(selection, dict):
         raise ValueError("Ожидался словарь selection")
 
@@ -204,6 +212,12 @@ def build_report(selection: dict[str, Any]) -> dict[str, Any]:
         mr_release_tags[key] = sorted(set(mr_release_tags[key]))
 
     indexed_labels = index_labels(labels)
+    actor_names: dict[int, str] = {}
+    for actor in labels.get("actors") or []:
+        aid = actor.get("author_id")
+        aname = actor.get("name")
+        if type(aid) is int and aid > 0 and isinstance(aname, str) and aname.strip():
+            actor_names[aid] = aname.strip()
 
     ai_changes = 0
     human_changes = 0
@@ -215,9 +229,9 @@ def build_report(selection: dict[str, Any]) -> dict[str, Any]:
     seen_mrs: dict[tuple[int, int], dict[str, Any]] = {}
     report_mrs: list[dict[str, Any]] = []
     report_files: list[dict[str, Any]] = []
+    internal_mr_records: list[dict[str, Any]] = []
 
     for mr in snapshot.get("merge_requests") or []:
-        # Соблюдение контракта отбора: только state == "merged" и target_branch == "main"
         if mr.get("state") != "merged" or mr.get("target_branch") != "main":
             continue
 
@@ -242,11 +256,14 @@ def build_report(selection: dict[str, Any]) -> dict[str, Any]:
         author_id = mr.get("author_id")
         created_at = mr.get("created_at")
 
-        category, label_source, _, label_warning = resolve_actor(
+        category, label_source, resolved_name, label_warning = resolve_actor(
             author_id=author_id,
             created_at=created_at,
             indexed_labels=indexed_labels,
         )
+        if type(author_id) is int and resolved_name:
+            actor_names[author_id] = resolved_name
+
         if label_warning is not None:
             label_warning["project_id"] = project_id
             label_warning["mr_id"] = mr_id
@@ -255,7 +272,7 @@ def build_report(selection: dict[str, Any]) -> dict[str, Any]:
         mr_files_complete = bool(mr.get("files_complete", True))
         mr_known_changes = 0
         mr_has_complete_file = False
-        mr_has_incomplete_file = False
+        mr_incomplete_files_count = 0
 
         for f_rec in normalized_files:
             report_files.append(f_rec)
@@ -264,7 +281,7 @@ def build_report(selection: dict[str, Any]) -> dict[str, Any]:
                 mr_has_complete_file = True
                 mr_known_changes += f_rec["additions"] + f_rec["deletions"]
             else:
-                mr_has_incomplete_file = True
+                mr_incomplete_files_count += 1
                 incomplete_files += 1
                 _append_unique_warning(
                     warnings,
@@ -278,7 +295,7 @@ def build_report(selection: dict[str, Any]) -> dict[str, Any]:
                     },
                 )
 
-        mr_is_complete = mr_files_complete and not mr_has_incomplete_file
+        mr_is_complete = mr_files_complete and (mr_incomplete_files_count == 0)
         if not mr_is_complete:
             incomplete_mr += 1
             if not mr_files_complete and not normalized_files:
@@ -307,19 +324,26 @@ def build_report(selection: dict[str, Any]) -> dict[str, Any]:
             else:
                 unknown_changes += mr_known_changes
 
-        report_mrs.append(
+        mr_out = {
+            "project_id": project_id,
+            "mr_id": mr_id,
+            "author_id": author_id,
+            "created_at": created_at,
+            "merged_at": mr.get("merged_at"),
+            "web_url": mr.get("web_url"),
+            "category": category,
+            "label_source": label_source,
+            "changes": mr_changes_out,
+            "complete": mr_is_complete,
+            "release_tags": mr_release_tags.get(mr_key, []),
+        }
+        report_mrs.append(mr_out)
+
+        internal_mr_records.append(
             {
-                "project_id": project_id,
-                "mr_id": mr_id,
-                "author_id": author_id,
-                "created_at": created_at,
-                "merged_at": mr.get("merged_at"),
-                "web_url": mr.get("web_url"),
-                "category": category,
-                "label_source": label_source,
-                "changes": mr_changes_out,
-                "complete": mr_is_complete,
-                "release_tags": mr_release_tags.get(mr_key, []),
+                **mr_out,
+                "known_changes": mr_known_changes,
+                "incomplete_files_count": mr_incomplete_files_count,
             }
         )
 
@@ -335,10 +359,39 @@ def build_report(selection: dict[str, Any]) -> dict[str, Any]:
         incomplete_mr=incomplete_mr,
     )
 
-    has_missing_merged_at_warning = any(
-        w.get("code") == "missing_merged_at" for w in warnings
+    agents = build_agents_breakdown(
+        mr_records=internal_mr_records,
+        total_sample_changes=summary["total_changes"],
+        actor_names=actor_names,
     )
-    if incomplete_mr > 0 or has_unknown_release_membership or has_missing_merged_at_warning:
+    projects = build_projects_breakdown(
+        snapshot_projects=snapshot.get("projects") or [],
+        mr_records=internal_mr_records,
+    )
+    groups, group_warnings = build_groups_breakdown(
+        snapshot_groups=snapshot.get("groups") or [],
+        snapshot_projects=snapshot.get("projects") or [],
+        mr_records=internal_mr_records,
+    )
+    releases, release_warnings = build_releases_breakdown(
+        snapshot_releases=snapshot.get("releases") or [],
+        mr_records=internal_mr_records,
+    )
+    timeline, timeline_warnings = build_timeline_breakdown(
+        mr_records=internal_mr_records,
+    )
+
+    for w in (*group_warnings, *release_warnings, *timeline_warnings):
+        _append_unique_warning(warnings, seen_warnings, w)
+
+    has_missing_merged_at = any(w.get("code") == "missing_merged_at" for w in warnings)
+    has_unknown_parent = any(w.get("code") == "unknown_parent_group" for w in warnings)
+    if (
+        incomplete_mr > 0
+        or has_unknown_release_membership
+        or has_missing_merged_at
+        or has_unknown_parent
+    ):
         status = "partial"
     elif summary["total_changes"] == 0:
         status = "empty"
@@ -357,11 +410,11 @@ def build_report(selection: dict[str, Any]) -> dict[str, Any]:
             "status": status,
         },
         "summary": summary,
-        "agents": [],
-        "projects": [],
-        "groups": [],
-        "releases": [],
-        "timeline": [],
+        "agents": agents,
+        "projects": projects,
+        "groups": groups,
+        "releases": releases,
+        "timeline": timeline,
         "merge_requests": report_mrs,
         "files": report_files,
         "warnings": warnings,
