@@ -4,7 +4,7 @@ UC‑4 · МТС · Учебный проект на Python · Четыре уч
 
 Цель — показать руководителю релиза доли изменений от AI-агентов, людей и авторов без метки. Выбор версии или периода должен приводить к проверяемому списку MR и файлов.
 
-**Состояние стартового комплекта.** Здесь находятся ТЗ, контракт и примеры JSON. Команды для модулей ниже описывают ожидаемые точки запуска после реализации. Рабочие данные находятся в учебном GitLab. В этом репозитории на GitHub команда разрабатывает приложение через личные ветки и Pull Requests.
+**Роль № 4.** В этой ветке есть команда обновления, Python-сервис, экспорт CSV и JSON, [HTTP API](docs/api.md) и тесты. Для работы со снимками нужны пакеты `database` и `analytics`. Клиент GitLab и интерфейс подключаются отдельно. Рабочие данные находятся в учебном GitLab. Команда разрабатывает приложение через личные ветки и Pull Requests.
 
 ## С чего начать
 
@@ -23,17 +23,48 @@ UC‑4 · МТС · Учебный проект на Python · Четыре уч
 
 ## Подготовка окружения
 
-Из корня клона в PowerShell. Если политика запуска PowerShell ограничивает активацию, использовать путь `.venv\Scripts\python.exe` вместо `python` во всех командах.
+Нужен Python 3.11 или новее. SQLite входит в стандартную библиотеку. Все команды выполняются из корня клона. Прямые зависимости зафиксированы в [requirements.txt](requirements.txt).
+
+**Windows PowerShell**. Если политика запуска ограничивает активацию, пропусти её и используй `.\.venv\Scripts\python.exe` вместо `python` в последующих командах.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install pytest requests streamlit plotly pandas fastapi uvicorn httpx
+python -m pip install -r requirements.txt
+python -m pip check
 ```
 
-В Linux или WSL создать окружение через `python3 -m venv .venv` и выполнить `source .venv/bin/activate`. После фиксации версий участником № 4 использовать `python -m pip install -r requirements.txt`. SQLite входит в стандартную библиотеку Python.
+**Linux / WSL (Bash)**
 
-## Запуск после реализации
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pip check
+```
+
+## Как проверить обновление без GitLab
+
+```shell
+python -m reporting.refresh --help
+python -m pytest -q tests/test_refresh.py
+```
+
+Автономные тесты используют примеры Shop и заменяют функции участников № 1–3 только на время теста. Для проверки API, выгрузки и всего пути от измерений до отчёта запусти следующие команды. В интеграционных тестах работают реальные пакеты команды. Если пакет ещё не подключён, pytest укажет причину пропуска.
+
+```shell
+python -m pytest -q tests -k "api or export or integration or refresh or reporting" -rs
+python -m pytest -q -rs
+```
+
+## Запуск с модулями команды
+
+| Режим обновления | Что подключить | С чего начинается импорт |
+|---|---|---|
+| Локальный | `database` | `normalize_snapshot` получает файл измерений без обращения к сети |
+| GitLab | `gitlab_integration.client`, `analytics`, `database` | `fetch_raw` получает данные, затем `measure_snapshot` измеряет изменения |
+
+Укажи либо `--measured`, либо все три параметра GitLab. В обоих режимах нужны `--db` и `--labels`. При успехе команда печатает `dataset_id` и число проектов, MR и файлов во всём снимке. Сохрани этот ID для чтения. При ошибке код выхода ненулевой. Если загрузка прервалась, запись в SQLite не начинается.
 
 **Автономный экран № 3.** Для первого просмотра доступны проект Shop и v1.
 
@@ -42,7 +73,7 @@ $env:UC4_DEMO = '1'
 python -m streamlit run app.py
 ```
 
-**Импорт контрольного примера через № 4.** В этом режиме нет обращений к GitLab. Выход команды — идентификатор версии в локальной БД.
+**Импорт контрольного примера через № 4.** В Shop ожидаются `projects=1 merge_requests=6 files=6`. В отчёт v1 попадут четыре MR после отбора слитых изменений в main. При повторном импорте тех же файлов проверь совпадение ID.
 
 ```powershell
 python -m reporting.refresh --db data/uc4.sqlite --measured examples/measured.json --labels examples/actors.json
@@ -54,7 +85,7 @@ python -m reporting.refresh --db data/uc4.sqlite --measured examples/measured.js
 python -m reporting.refresh --db data/uc4.sqlite --base-url https://gitlab.com --project-id 90267001 --release-map config/releases.json --labels config/actors.json
 ```
 
-**Просмотр сохранённой версии.** Подставить ID из завершившегося импорта. Для FastAPI и Streamlit использовать отдельные терминалы с одинаковыми переменными окружения. Для Streamlit достаточно Python-сервиса.
+**Просмотр сохранённой версии.** Подставь значение после `dataset_id=` до первого пробела. Для FastAPI и Streamlit используй отдельные терминалы с одинаковыми переменными окружения. Для Streamlit достаточно Python-сервиса. [Запуск с автоматическим выбором ID и проверка выгрузки](docs/api.md#запуск-без-сети).
 
 ```powershell
 $env:UC4_DEMO = '0'
