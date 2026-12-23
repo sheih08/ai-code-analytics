@@ -276,3 +276,61 @@ def test_incomplete_diff_and_empty_diff_without_rename() -> None:
     ]
     incomplete_paths = [w["path"] for w in measured["warnings"] if w["code"] == "incomplete_diff"]
     assert incomplete_paths == ["src/huge.py", "src/empty_diff.py"]
+def test_count_diff_lines_preserves_form_feed_inside_line() -> None:
+    assert count_diff_lines("@@ -0,0 +1 @@\n+# heading\f+more\n") == (1, 0)
+
+
+def test_rename_with_missing_diff_none_marks_incomplete() -> None:
+    raw = {
+        "contract_version": "2.0",
+        "captured_at": "2026-12-13T10:00:00Z",
+        "source": "https://example.org",
+        "groups": [],
+        "projects": [{"project_id": 7, "name": "Shop", "group_id": None}],
+        "releases": [],
+        "merge_requests": [
+            {
+                "project_id": 7,
+                "mr_id": 12,
+                "author_id": 102,
+                "state": "merged",
+                "target_branch": "main",
+                "created_at": "2026-12-01T08:00:00Z",
+                "merged_at": "2026-12-01T10:00:00Z",
+                "web_url": None,
+                "files_complete": True,
+                "files": [
+                    {
+                        "old_path": "src/old_missing.py",
+                        "new_path": "src/new_missing.py",
+                        "diff": None,
+                        "new_file": False,
+                        "deleted_file": False,
+                        "renamed_file": True,
+                        "generated_file": False,
+                        "collapsed": False,
+                        "too_large": False,
+                        "binary": False,
+                    }
+                ],
+                "merge_user_id": 106,
+            }
+        ],
+        "warnings": [],
+    }
+
+    measured = measure_snapshot(raw)
+    mr = measured["merge_requests"][0]
+    assert mr["files_complete"] is False
+    assert mr["files"] == [
+        {
+            "path": "src/new_missing.py",
+            "additions": None,
+            "deletions": None,
+            "complete": False,
+        }
+    ]
+    assert any(
+        w["code"] == "incomplete_diff" and w["path"] == "src/new_missing.py"
+        for w in measured["warnings"]
+    )

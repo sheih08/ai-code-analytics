@@ -36,6 +36,17 @@ def is_file_included(file_entry: dict[str, Any], path: str) -> tuple[bool, str |
     return True, None
 
 
+def _split_diff_lf(diff: str) -> list[str]:
+    """
+    Разделяет текст diff строго по переводу строки LF (с нормализацией CRLF),
+    не разбивая строки по символам вроде \\f (form feed) или \\v.
+    """
+    normalized = diff.replace("\r\n", "\n")
+    if normalized.endswith("\n"):
+        normalized = normalized[:-1]
+    return normalized.split("\n")
+
+
 def count_diff_lines(diff: str) -> tuple[int, int]:
     """
     Разбирает unified diff и возвращает (additions, deletions).
@@ -46,7 +57,7 @@ def count_diff_lines(diff: str) -> tuple[int, int]:
     if not isinstance(diff, str) or not diff.strip():
         raise DiffParseError("Пустой или некорректный текст diff")
 
-    lines = diff.splitlines()
+    lines = _split_diff_lf(diff)
     additions = 0
     deletions = 0
     hunks_found = 0
@@ -98,7 +109,6 @@ def count_diff_lines(diff: str) -> tuple[int, int]:
             actual_old += 1
             actual_new += 1
         else:
-            # Встречен заголовок следующего файла или мусор до закрытия текущего блока
             if actual_old != expected_old or actual_new != expected_new:
                 raise DiffParseError(
                     f"Блок прерван до завершения: ожидалось -{expected_old}/+{expected_new}, "
@@ -201,8 +211,8 @@ def measure_snapshot(raw: dict[str, Any]) -> dict[str, Any]:
             is_new = bool(file_entry.get("new_file"))
             is_deleted = bool(file_entry.get("deleted_file"))
 
-            # Приоритет признаков неполноты GitLab
-            if is_collapsed or is_too_large:
+            # Приоритет признаков неполноты GitLab или отсутствия самого поля diff (None)
+            if is_collapsed or is_too_large or diff_text is None:
                 mr_files_complete = False
                 measured_files.append(
                     {
@@ -225,13 +235,8 @@ def measure_snapshot(raw: dict[str, Any]) -> dict[str, Any]:
                 )
                 continue
 
-            # Подтверждённое переименование без изменения содержимого (0/0)
-            if (
-                is_renamed
-                and not is_new
-                and not is_deleted
-                and (diff_text is None or diff_text == "")
-            ):
+            # Подтверждённое переименование без изменения содержимого (0/0) — строго при diff == ""
+            if is_renamed and not is_new and not is_deleted and diff_text == "":
                 measured_files.append(
                     {
                         "path": path,
@@ -242,9 +247,9 @@ def measure_snapshot(raw: dict[str, Any]) -> dict[str, Any]:
                 )
                 continue
 
-            # Попытка подсчёта строк из diff
+            # Подсчёт строк из diff
             try:
-                additions, deletions = count_diff_lines(diff_text or "")
+                additions, deletions = count_diff_lines(diff_text)
             except DiffParseError:
                 mr_files_complete = False
                 measured_files.append(
