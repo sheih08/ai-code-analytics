@@ -146,3 +146,41 @@ def test_conflicting_duplicate_file_paths_raises_value_error() -> None:
     )
     with pytest.raises(ValueError):
         build_report(selection)
+def test_duplicate_mr_exact_copy_and_conflicting_orders() -> None:
+    base_selection = json.loads((EXAMPLES_DIR / "selection.json").read_text(encoding="utf-8"))
+
+    # 1. Точная копия !1 в конце списка учитывается строго один раз (итого 400, AI = 37.5 %)
+    exact_dup_selection = deepcopy(base_selection)
+    exact_dup_selection["snapshot"]["merge_requests"].append(
+        deepcopy(base_selection["snapshot"]["merge_requests"][0])
+    )
+    report_exact = build_report(exact_dup_selection)
+    assert report_exact["summary"]["total_changes"] == 400
+    assert report_exact["summary"]["total_mr"] == 4
+    assert report_exact["summary"]["ai_percentage"] == 37.5
+
+    # 2. Конфликт дублей по ключу (project_id, mr_id) с другим author_id в обоих порядках -> ValueError
+    conflict_forward = deepcopy(base_selection)
+    dup_mr = deepcopy(base_selection["snapshot"]["merge_requests"][0])
+    dup_mr["author_id"] = 102
+    conflict_forward["snapshot"]["merge_requests"].append(dup_mr)
+
+    with pytest.raises(ValueError):
+        build_report(conflict_forward)
+
+    conflict_reversed = deepcopy(conflict_forward)
+    conflict_reversed["snapshot"]["merge_requests"].reverse()
+    with pytest.raises(ValueError):
+        build_report(conflict_reversed)
+
+
+def test_explicit_label_without_source_raises_value_error() -> None:
+    selection = json.loads((EXAMPLES_DIR / "selection.json").read_text(encoding="utf-8"))
+    selection["labels"]["labels_version"] = "demo-999"
+    # Удаляем source у явной метки автора 101
+    for actor in selection["labels"]["actors"]:
+        if actor["author_id"] == 101:
+            del actor["source"]
+
+    with pytest.raises(ValueError):
+        build_report(selection)

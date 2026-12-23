@@ -36,7 +36,6 @@ def round_category_shares(
     for priority_idx, cat in enumerate(CATEGORY_PRIORITY):
         q, r = divmod(1000 * volumes[cat], total)
         tenths[cat] = q
-        # Сортируем по убыванию остатка, затем по возрастанию приоритета
         remainders.append((-r, priority_idx, cat))
 
     missing = 1000 - sum(tenths.values())
@@ -71,6 +70,69 @@ def _append_unique_warning(
 
 def _is_non_negative_int(value: Any) -> bool:
     return type(value) is int and value >= 0
+
+
+def _normalize_mr_files(mr: dict[str, Any], project_id: int, mr_id: int) -> list[dict[str, Any]]:
+    """Проверяет и нормализует список файлов MR, отсортированный по пути."""
+    files_by_path: dict[str, dict[str, Any]] = {}
+    for file_entry in mr.get("files") or []:
+        path = file_entry.get("path")
+        if not isinstance(path, str) or not path:
+            raise ValueError(f"Некорректный путь файла в MR {project_id}!{mr_id}")
+
+        additions = file_entry.get("additions")
+        deletions = file_entry.get("deletions")
+        complete = bool(file_entry.get("complete", False))
+
+        if complete:
+            if not (_is_non_negative_int(additions) and _is_non_negative_int(deletions)):
+                raise ValueError(
+                    f"Некорректные счётчики для полного файла {path} в MR {project_id}!{mr_id}"
+                )
+        else:
+            if additions is not None or deletions is not None:
+                raise ValueError(
+                    f"Неполный файл {path} в MR {project_id}!{mr_id} должен иметь null счётчики"
+                )
+
+        normalized_file = {
+            "project_id": project_id,
+            "mr_id": mr_id,
+            "path": path,
+            "additions": additions,
+            "deletions": deletions,
+            "complete": complete,
+        }
+
+        if path in files_by_path:
+            if files_by_path[path] != normalized_file:
+                raise ValueError(
+                    f"Конфликт дублирующихся записей пути {path} в MR {project_id}!{mr_id}"
+                )
+            continue
+
+        files_by_path[path] = normalized_file
+
+    return [files_by_path[p] for p in sorted(files_by_path.keys())]
+
+
+def _canonical_mr_signature(
+    mr: dict[str, Any],
+    normalized_files: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Каноническое представление MR для сравнения дубликатов по ключу (project_id, mr_id)."""
+    return {
+        "project_id": mr.get("project_id"),
+        "mr_id": mr.get("mr_id"),
+        "author_id": mr.get("author_id"),
+        "state": mr.get("state"),
+        "target_branch": mr.get("target_branch"),
+        "created_at": mr.get("created_at"),
+        "merged_at": mr.get("merged_at"),
+        "web_url": mr.get("web_url"),
+        "files_complete": bool(mr.get("files_complete", True)),
+        "files": normalized_files,
+    }
 
 
 def build_summary(
@@ -150,7 +212,7 @@ def build_report(selection: dict[str, Any]) -> dict[str, Any]:
     incomplete_files = 0
     incomplete_mr = 0
 
-    seen_mr_keys: set[tuple[int, int]] = set()
+    seen_mrs: dict[tuple[int, int], dict[str, Any]] = {}
     report_mrs: list[dict[str, Any]] = []
     report_files: list[dict[str, Any]] = []
 
@@ -164,11 +226,17 @@ def build_report(selection: dict[str, Any]) -> dict[str, Any]:
         if type(project_id) is not int or project_id <= 0 or type(mr_id) is not int or mr_id <= 0:
             raise ValueError("Некорректные project_id или mr_id в merge_requests")
 
+        normalized_files = _normalize_mr_files(mr, project_id, mr_id)
+        signature = _canonical_mr_signature(mr, normalized_files)
+
         mr_key = (project_id, mr_id)
-        if mr_key in seen_mr_keys:
-            # Обрабатываем каждый уникальный MR строго один раз
+        if mr_key in seen_mrs:
+            if seen_mrs[mr_key] != signature:
+                raise ValueError(
+                    f"Конфликт дублирующихся записей MR {project_id}!{mr_id}"
+                )
             continue
-        seen_mr_keys.add(mr_key)
+        seen_mrs[mr_key] = signature
 
         total_mr += 1
         author_id = mr.get("author_id")
@@ -178,60 +246,18 @@ def build_report(selection: dict[str, Any]) -> dict[str, Any]:
             author_id=author_id,
             created_at=created_at,
             indexed_labels=indexed_labels,
-            default_source=labels_version,
         )
         if label_warning is not None:
             label_warning["project_id"] = project_id
             label_warning["mr_id"] = mr_id
             _append_unique_warning(warnings, seen_warnings, label_warning)
 
-        # Проверяем файлы внутри MR на дубликаты путей и валидность счётчиков
-        files_by_path: dict[str, dict[str, Any]] = {}
-        for file_entry in mr.get("files") or []:
-            path = file_entry.get("path")
-            if not isinstance(path, str) or not path:
-                raise ValueError(f"Некорректный путь файла в MR {project_id}!{mr_id}")
-
-            additions = file_entry.get("additions")
-            deletions = file_entry.get("deletions")
-            complete = bool(file_entry.get("complete", False))
-
-            if complete:
-                if not (_is_non_negative_int(additions) and _is_non_negative_int(deletions)):
-                    raise ValueError(
-                        f"Некорректные счётчики для полного файла {path} в MR {project_id}!{mr_id}"
-                    )
-            else:
-                if additions is not None or deletions is not None:
-                    raise ValueError(
-                        f"Неполный файл {path} в MR {project_id}!{mr_id} должен иметь null счётчики"
-                    )
-
-            normalized_file = {
-                "project_id": project_id,
-                "mr_id": mr_id,
-                "path": path,
-                "additions": additions,
-                "deletions": deletions,
-                "complete": complete,
-            }
-
-            if path in files_by_path:
-                if files_by_path[path] != normalized_file:
-                    raise ValueError(
-                        f"Конфликт дублирующихся записей пути {path} в MR {project_id}!{mr_id}"
-                    )
-                continue
-
-            files_by_path[path] = normalized_file
-
         mr_files_complete = bool(mr.get("files_complete", True))
         mr_known_changes = 0
         mr_has_complete_file = False
         mr_has_incomplete_file = False
 
-        for path in sorted(files_by_path.keys()):
-            f_rec = files_by_path[path]
+        for f_rec in normalized_files:
             report_files.append(f_rec)
 
             if f_rec["complete"]:
@@ -248,14 +274,14 @@ def build_report(selection: dict[str, Any]) -> dict[str, Any]:
                         "message": "Недоступна часть изменений",
                         "project_id": project_id,
                         "mr_id": mr_id,
-                        "path": path,
+                        "path": f_rec["path"],
                     },
                 )
 
         mr_is_complete = mr_files_complete and not mr_has_incomplete_file
         if not mr_is_complete:
             incomplete_mr += 1
-            if not mr_files_complete and not files_by_path:
+            if not mr_files_complete and not normalized_files:
                 _append_unique_warning(
                     warnings,
                     seen_warnings,
@@ -268,7 +294,6 @@ def build_report(selection: dict[str, Any]) -> dict[str, Any]:
                     },
                 )
 
-        # Для неполного MR без известных файлов changes=None, для подтверждённого пустого MR — 0
         if not mr_is_complete and not mr_has_complete_file:
             mr_changes_out: int | None = None
         else:
@@ -310,7 +335,6 @@ def build_report(selection: dict[str, Any]) -> dict[str, Any]:
         incomplete_mr=incomplete_mr,
     )
 
-    # Определение статуса отчёта (partial имеет приоритет при потере охвата)
     has_missing_merged_at_warning = any(
         w.get("code") == "missing_merged_at" for w in warnings
     )

@@ -37,11 +37,13 @@ def resolve_actor(
     author_id: Any,
     created_at: str | None,
     indexed_labels: dict[int, list[dict[str, Any]]],
-    default_source: str | None = None,
 ) -> tuple[str, str | None, str | None, dict[str, Any] | None]:
     """
     Определяет категорию автора по его ID, моменту создания MR и истории меток.
     Интервал действия метки: valid_from <= created_at < valid_to.
+
+    Для явных меток (ai / human) поле source должно быть указано непосредственно
+    в записи actors; при его отсутствии выбрасывается ValueError.
 
     Возвращает кортеж:
     (category, label_source, actor_name, warning_or_none)
@@ -87,9 +89,10 @@ def resolve_actor(
     chosen = matching[0]
     raw_type = chosen.get("type")
     category = raw_type if raw_type in VALID_CATEGORIES else "unknown"
-    source = chosen.get("source") or default_source
+    raw_source = chosen.get("source")
+    source = raw_source.strip() if isinstance(raw_source, str) and raw_source.strip() else None
 
-    if category != "unknown" and not source:
+    if category != "unknown" and source is None:
         raise ValueError(f"Для явной метки автора {author_id} отсутствует обязательный source")
 
     label_source = source if category != "unknown" else None
