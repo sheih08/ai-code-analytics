@@ -153,8 +153,8 @@ def fetch_raw(base_url: str, project_id: int, *, token=None,
                          "mr_id": mr_id, "path": path})
 
     connection = requests.Session() if session is None else session
-    api = GitLab(base, token, connection)
     try:
+        api = GitLab(base, token, connection)
         project, _ = api.get(f"/projects/{project_id}")
         if not isinstance(project, dict) or project.get("id") != project_id:
             raise RuntimeError("GitLab вернул неожиданные сведения о проекте.")

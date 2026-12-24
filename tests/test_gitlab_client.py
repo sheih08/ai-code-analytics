@@ -15,6 +15,32 @@ MRS = PROJECT + "/merge_requests"
 FIRST = MRS + "/1/diffs"
 
 
+def test_http_with_token_stops_before_request():
+    session = Mock()
+    with pytest.raises(ValueError, match="HTTPS") as err:
+        fetch_raw("http://gitlab.example.org", 7, token="test-token", session=session)
+    assert "test-token" not in str(err.value)
+    session.get.assert_not_called()
+    session.close.assert_not_called()
+
+
+def test_http_rejection_closes_owned_session(monkeypatch):
+    session = Mock()
+    monkeypatch.setattr(requests, "Session", lambda: session)
+    with pytest.raises(ValueError, match="HTTPS"):
+        fetch_raw("HTTP://gitlab.example.org", 7, token="test-token")
+    session.get.assert_not_called()
+    session.close.assert_called_once_with()
+
+
+def test_anonymous_http_sends_no_token():
+    session = Mock()
+    session.get.return_value = response({"id": 7})
+    client = GitLab("http://gitlab.example.org", None, session)
+    client.get(PROJECT)
+    assert session.get.call_args.kwargs["headers"] == {}
+
+
 def response(data, status=200, **headers):
     result = Mock(status_code=status, headers=headers)
     result.json.return_value = data

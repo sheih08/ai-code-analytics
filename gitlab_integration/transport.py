@@ -39,6 +39,8 @@ def retry_delay(value: str | None, attempt: int) -> float:
 
 class GitLab:
     def __init__(self, base: str, token: str | None, session: requests.Session):
+        if token and urlsplit(base).scheme != "https":
+            raise ValueError("Для подключения к GitLab с токеном требуется HTTPS.")
         self.api = base + "/api/v4"
         self.session = session
         self.headers = {"PRIVATE-TOKEN": token} if token else {}
