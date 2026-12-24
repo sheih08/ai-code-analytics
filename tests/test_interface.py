@@ -137,6 +137,42 @@ def test_change_project_and_retry(service):
     assert not view.exception and not view.error
 
 
+def test_release_shortcuts_refresh_report_and_csv(service):
+    versions = service.get_catalog.return_value["releases"]
+    versions.append(dict(versions[0], tag="v2"))
+    service.export_csv.side_effect = [b"all", b"v1", b"v2", b"project"]
+    view = app()
+    for tag in ("v1", "v2"):
+        view.button(key="nav_sell").click().run()
+        view.button(key=f"release_7_{tag}").click().run()
+        assert not view.exception and not view.error
+        assert view.session_state.page == "Обзор"
+        assert view.selectbox(key="scope").value == ("project_id", 7)
+        assert view.selectbox(key="mode").value == "Релиз"
+        assert view.selectbox(key="tag").value == tag
+        assert service.get_report.call_args.args[-1] == make_filters(7, tag=tag)
+        assert view.session_state.csv == tag.encode()
+    view.button(key="nav_sell").click().run()
+    next(b for b in view.button if b.label == "Показать всю историю проекта").click().run()
+    assert service.get_report.call_args.args[-1] == make_filters(7)
+    assert view.session_state.csv == b"project"
+    assert view.selectbox(key="mode").value == "Вся история"
+    service.get_catalog.assert_called_once()
+
+
+def test_same_release_tag_in_two_projects(service):
+    versions = service.get_catalog.return_value["releases"]
+    versions.append(dict(versions[0], project_id=8))
+    view = app()
+    view.button(key="nav_sell").click().run()
+    view.selectbox(key="release_choice").select((8, "v1")).run()
+    service.get_report.assert_called_once()
+    next(b for b in view.button if b.label == "Открыть релиз").click().run()
+    assert not view.exception and not view.error
+    assert service.get_report.call_args.args[-1] == make_filters(8, tag="v1")
+    assert view.selectbox(key="scope").value == ("project_id", 8)
+
+
 def test_partial_and_export_failure(service):
     report = deepcopy(service.get_report.return_value)
     report["meta"]["status"] = "partial"

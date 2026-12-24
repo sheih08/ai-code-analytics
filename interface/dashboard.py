@@ -52,6 +52,41 @@ def _change_scope() -> None:
         st.session_state.pop(key, None)
 
 
+def _open_release(project_id: int, tag: str) -> None:
+    state = st.session_state
+    state.scope = ("project_id", project_id)
+    state.mode = "Релиз"
+    state.tag = tag
+    _apply(make_filters(project_id=project_id, tag=tag))
+    _navigate("Обзор")
+
+
+def _release_actions(catalog: dict, projects: dict) -> None:
+    filters = st.session_state.applied
+    project_id = filters["project_id"]
+    versions = {
+        (r["project_id"], r["tag"]): f'{projects[r["project_id"]]} · {r["tag"]}'
+        for r in catalog["releases"]
+        if project_id is None or r["project_id"] == project_id
+    }
+    if versions:
+        if filters["start"] or filters["group_id"]:
+            st.caption("Переход к полному релизу заменит фильтры периода и группы.")
+        short_tags = all(len(tag) <= 24 and tag.replace(".", "").replace("-", "").isalnum()
+                         for _, tag in versions)
+        if short_tags and len(versions) <= 3 and len({pid for pid, _ in versions}) == 1:
+            with st.container(horizontal=True):
+                for pid, tag in versions:
+                    st.button(f"Открыть {tag}", key=f"release_{pid}_{tag}",
+                              on_click=_open_release, args=(pid, tag))
+        else:
+            choice = st.selectbox("Проект и версия из каталога", list(versions),
+                                  format_func=versions.get, key="release_choice")
+            st.button("Открыть релиз", on_click=_open_release, args=choice)
+    if filters["release_tag"]:
+        st.button("Показать всю историю проекта", on_click=_reset, args=(project_id,))
+
+
 def _filters(catalog: dict) -> None:
     choices = {("all", None): "Все проекты"}
     for kind, field, prefix in (("projects", "project_id", ""), ("groups", "group_id", "Группа · ")):
@@ -294,8 +329,7 @@ def render_app(db_path: str, dataset_id: str) -> None:
         _breakdown("Группы с учётом вложенных проектов", report["groups"], projects)
     elif state.page == "Релизы":
         _breakdown("Сравнение версий", report["releases"], projects)
-        if not demo and state.applied["release_tag"]:
-            st.button("Показать всю историю проекта", on_click=_reset,
-                      args=(state.applied["project_id"],))
+        if not demo:
+            _release_actions(catalog, projects)
     else:
         render_details(report, projects)
