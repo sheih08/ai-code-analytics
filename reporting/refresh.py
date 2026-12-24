@@ -4,7 +4,6 @@ import argparse
 import json
 import os
 import sys
-from datetime import datetime
 from pathlib import Path
 from typing import NamedTuple
 from urllib.parse import urlsplit
@@ -25,37 +24,27 @@ def _text(value: object) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 
-def _timestamp(value: str) -> datetime:
-    if not _text(value):
-        raise ValueError("Expected an ISO 8601 timestamp")
-    parsed = datetime.fromisoformat(value)
-    if parsed.tzinfo is None:
-        raise ValueError("Timezone required")
-    return parsed
+class _InputError(ValueError):
+    """Preflight errors with messages safe to display in the CLI."""
 
 
-def _validate_inputs(db_path: str, labels: dict) -> None:
+def _validate_inputs(db_path: str, labels: dict) -> dict:
     if not _text(db_path) or Path(db_path).is_dir():
-        raise ValueError("Expected a database file path")
-    if not (isinstance(labels, dict) and _text(labels.get("labels_version"))
-            and isinstance(labels.get("simulated"), bool)
-            and isinstance(labels.get("actors"), list)):
-        raise ValueError("Invalid labels header")
-    for actor in labels["actors"]:
-        if not (isinstance(actor, dict) and _positive_id(actor.get("author_id"))
-                and actor.get("type") in ("ai", "human", "unknown")
-                and all(_text(actor.get(k)) for k in ("name", "role", "source"))
-                and "valid_to" in actor):
-            raise ValueError("Invalid actor")
-        start = _timestamp(actor.get("valid_from"))
-        if actor["valid_to"] is not None and _timestamp(actor["valid_to"]) <= start:
-            raise ValueError("Invalid actor validity period")
+        raise _InputError("Укажите путь к файлу SQLite в --db.")
+    from database.history import normalize_labels
+
+    try:
+        return normalize_labels(labels)
+    except ValueError as exc:
+        raise _InputError("Проверьте поля, ID авторов и периоды в файле --labels.") from exc
 
 
-def _validate_source(base_url: str, project_id: int, release_map: dict) -> None:
+def _validate_source(base_url: str, project_id: int, release_map: dict, *, token: str | None) -> None:
     if not _positive_id(project_id) or not _text(base_url):
         raise ValueError("Expected a GitLab URL and positive project ID")
     url = urlsplit(base_url)
+    if token and url.scheme != "https":
+        raise _InputError("Для GitLab с токеном требуется HTTPS. Укажите https:// в --base-url.")
     if (url.scheme not in ("https", "http") or not url.hostname or url.port == 0
             or url.username is not None or url.query or url.fragment
             or any(c.isspace() for c in base_url) or "\\" in base_url
@@ -85,8 +74,8 @@ def _save(db_path: str, measured: dict, labels: dict) -> _ImportResult:
 
 def _online(db_path: str, base_url: str, project_id: int, *, labels: dict,
             release_map: dict, token=None, session=None) -> _ImportResult:
-    _validate_inputs(db_path, labels)
-    _validate_source(base_url, project_id, release_map)
+    _validate_source(base_url, project_id, release_map, token=token)
+    labels = _validate_inputs(db_path, labels)
     from analytics import measure_snapshot
     from gitlab_integration.client import fetch_raw
 
@@ -115,7 +104,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--labels", required=True, type=Path, help="Actor labels JSON")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--measured", type=Path, help="Offline measured JSON")
-    source.add_argument("--base-url", help="GitLab base URL (uses GITLAB_TOKEN)")
+    source.add_argument("--base-url", help="GitLab HTTPS base URL (uses GITLAB_TOKEN)")
     parser.add_argument("--project-id", type=int)
     parser.add_argument("--release-map", type=Path)
     args = parser.parse_args(argv)
@@ -129,7 +118,7 @@ def main(argv: list[str] | None = None) -> int:
         labels = _read_json(args.labels)
         if args.measured:
             stage = "проверка пути БД и меток"
-            _validate_inputs(args.db, labels)
+            labels = _validate_inputs(args.db, labels)
             stage = "чтение файла измерений"
             measured = _read_json(args.measured)
             stage = "нормализация и сохранение измерений"
@@ -143,6 +132,9 @@ def main(argv: list[str] | None = None) -> int:
             stage = "проверка настроек, загрузка из GitLab и импорт"
             result = _online(args.db, args.base_url, args.project_id, labels=labels,
                              release_map=releases, token=token)
+    except _InputError as exc:
+        print(f"Ошибка импорта. {exc}", file=sys.stderr)
+        return 1
     except json.JSONDecodeError as exc:
         print(f"Ошибка JSON ({stage}), строка {exc.lineno}, столбец {exc.colno}.",
               file=sys.stderr)

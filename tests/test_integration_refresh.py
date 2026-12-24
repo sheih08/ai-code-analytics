@@ -21,6 +21,37 @@ def example(name):
     return json.loads((EXAMPLES / f"{name}.json").read_text(encoding="utf-8"))
 
 
+@pytest.mark.parametrize("online", [False, True], ids=["offline", "online"])
+@pytest.mark.parametrize("change", [
+    {"extra": "unexpected"}, {"author_id": 2**63}, {"author_id": False},
+    {"source": ""}, {"type": "bot"}, {"valid_from": "2026-01-01"},
+    {"valid_to": "2025-01-01T00:00:00Z"},
+])
+def test_bad_actor_before_network_or_db(online, change, tmp_path, monkeypatch, capsys):
+    pytest.importorskip("database")
+    labels = example("actors")
+    labels["actors"][0].update(change)
+    path = tmp_path / "labels.json"
+    path.write_text(json.dumps(labels), encoding="utf-8")
+    db = tmp_path / "new" / "shop.sqlite"
+    args = ["--db", str(db), "--labels", str(path)]
+    if online:
+        pytest.importorskip("gitlab_integration.client")
+        pytest.importorskip("analytics")
+        get = Mock(side_effect=AssertionError("Unexpected GitLab request"))
+        monkeypatch.setattr("requests.Session.get", get)
+        monkeypatch.setenv("GITLAB_TOKEN", "test-token")
+        args += ["--base-url", "https://gitlab.example.org", "--project-id", "7",
+                 "--release-map", str(EXAMPLES / "releases.json")]
+    else:
+        args += ["--measured", str(EXAMPLES / "measured.json")]
+    assert main(args) == 1
+    if online:
+        get.assert_not_called()
+    assert not db.parent.exists()
+    assert not capsys.readouterr().out
+
+
 def _check_download(client, report):
     params = {"project_id": 7, "release_tag": "v1"}
     csv_result = client.get("/reports/export", params=params)

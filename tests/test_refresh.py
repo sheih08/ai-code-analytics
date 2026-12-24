@@ -28,6 +28,7 @@ def pipeline(monkeypatch, shop):
     calls = Mock()
     calls.fetch_raw.return_value = shop["raw"]
     calls.measure_snapshot.return_value = shop["measured"]
+    calls.normalize_labels.return_value = deepcopy(shop["actors"])
     calls.normalize_snapshot.return_value = shop["snapshot"]
     calls.save_dataset.return_value = "stored-42"
     modules = {
@@ -35,6 +36,7 @@ def pipeline(monkeypatch, shop):
         "gitlab_integration.client": ("fetch_raw",),
         "analytics": ("measure_snapshot",),
         "database": ("normalize_snapshot", "init_db", "save_dataset"),
+        "database.history": ("normalize_labels",),
     }
     for name, functions in modules.items():
         module = ModuleType(name)
@@ -68,6 +70,7 @@ def test_refresh_contract(shop, db, pipeline):
                                  release_map=shop["releases"], token="test", session=session)
     assert dataset_id == "stored-42"
     assert pipeline.mock_calls == [
+        call.normalize_labels(shop["actors"]),
         call.fetch_raw(URL, 7, token="test", release_map=shop["releases"], session=session),
         call.measure_snapshot(shop["raw"]),
         call.normalize_snapshot(shop["measured"]),
@@ -75,6 +78,7 @@ def test_refresh_contract(shop, db, pipeline):
         call.save_dataset(db, normalized, shop["actors"]),
     ]
     assert pipeline.save_dataset.call_args.args[1] is normalized
+    assert pipeline.save_dataset.call_args.args[2] is pipeline.normalize_labels.return_value
     assert shop == original
 
 
@@ -89,10 +93,12 @@ def test_offline_cli(db, pipeline, shop, monkeypatch, capsys):
     pipeline.init_db.side_effect = check_parent
     assert main(cli(db) + OFFLINE) == 0
     assert pipeline.mock_calls == [
+        call.normalize_labels(shop["actors"]),
         call.normalize_snapshot(shop["measured"]),
         call.init_db(db),
         call.save_dataset(db, shop["snapshot"], shop["actors"]),
     ]
+    assert pipeline.save_dataset.call_args.args[2] is pipeline.normalize_labels.return_value
     assert capsys.readouterr().out.strip() == (
         "dataset_id=stored-42 projects=1 merge_requests=6 files=6"
     )
@@ -107,6 +113,26 @@ def test_online_cli(db, pipeline, shop, monkeypatch, capsys):
     output = capsys.readouterr()
     assert "dataset_id=stored-42" in output.out
     assert "test-token" not in output.out + output.err
+
+
+def test_http_with_token_stops_before_fetch_or_write(db, pipeline, shop, monkeypatch, capsys):
+    http = "http://gitlab.example.org"
+    with pytest.raises(ValueError, match="HTTPS"):
+        refresh_dataset(db, http, 7, labels=shop["actors"], release_map={}, token="test-token")
+    monkeypatch.setenv("GITLAB_TOKEN", "test-token")
+    assert main(cli(db) + ["--base-url", http, *ONLINE[2:]]) == 1
+    result = capsys.readouterr()
+    assert "HTTPS" in result.err and "test-token" not in result.err
+    assert not result.out
+    pipeline.fetch_raw.assert_not_called()
+    pipeline.init_db.assert_not_called()
+    pipeline.save_dataset.assert_not_called()
+    assert not Path(db).parent.exists()
+
+
+def test_http_without_token_is_allowed(db, pipeline, shop):
+    refresh_dataset(db, "http://gitlab.example.org", 7, labels=shop["actors"], release_map={})
+    assert pipeline.fetch_raw.call_args.kwargs["token"] is None
 
 
 @pytest.mark.parametrize("stage", [
@@ -145,7 +171,7 @@ def test_cli_rejects_mixed_or_incomplete_arguments(options, db, pipeline, monkey
     {"base_url": URL + "/api/v4"}, {"base_url": URL + "?token=bad"},
     {"release_map": []}, {"release_map": {"": []}},
     {"release_map": {"v1": [True]}}, {"release_map": {"v1": [0]}},
-    {"release_map": {"v1": "1"}}, {"labels": {}}, {"db_path": ""},
+    {"release_map": {"v1": "1"}}, {"db_path": ""},
 ])
 def test_invalid_config_before_fetch(change, db, shop, pipeline):
     args = dict(db_path=db, base_url=URL, project_id=7,
@@ -155,15 +181,16 @@ def test_invalid_config_before_fetch(change, db, shop, pipeline):
     assert not pipeline.mock_calls
 
 
-@pytest.mark.parametrize("change", [
-    {"author_id": False}, {"source": ""}, {"type": "bot"},
-    {"valid_from": "2026-01-01"}, {"valid_to": "2025-01-01T00:00:00Z"},
-])
-def test_invalid_labels_before_fetch(change, db, shop, pipeline):
-    shop["actors"]["actors"][0].update(change)
-    with pytest.raises(ValueError):
-        refresh_dataset(db, URL, 7, labels=shop["actors"], release_map={})
-    assert not pipeline.mock_calls
+@pytest.mark.parametrize("options", [ONLINE, OFFLINE])
+def test_invalid_labels_before_fetch_or_write(options, db, shop, pipeline, monkeypatch, capsys):
+    monkeypatch.setenv("GITLAB_TOKEN", "test-token")
+    pipeline.normalize_labels.side_effect = ValueError("private data")
+    assert main(cli(db) + options) == 1
+    assert pipeline.mock_calls == [call.normalize_labels(shop["actors"])]
+    assert not Path(db).parent.exists()
+    result = capsys.readouterr()
+    assert "--labels" in result.err and "private data" not in result.err
+    assert not result.out
 
 
 def test_empty_release_is_valid(db, pipeline, shop):
@@ -181,7 +208,9 @@ def test_invalid_file(db, pipeline, tmp_path):
     bad = tmp_path / "bad.json"
     bad.write_text("{", encoding="utf-8")
     assert main(cli(db) + ["--measured", str(bad)]) == 1
-    assert not pipeline.mock_calls
+    pipeline.normalize_labels.assert_called_once()
+    pipeline.normalize_snapshot.assert_not_called()
+    pipeline.init_db.assert_not_called()
 
 
 def test_import_has_no_side_effects(tmp_path):

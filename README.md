@@ -81,6 +81,8 @@ python -m reporting.refresh --db data/uc4.sqlite --measured examples/measured.js
 
 **Обновление из учебного GitLab.** Участник с доступом к проекту получает у владельца файлы actors.json и releases.json из архива передачи, помещает их локально в config/ и передаёт собственный токен read_api через переменную окружения GITLAB_TOKEN. Участникам, которые работают на примерах, токен не нужен. Файлы карты и меток привязаны к конкретному проекту.
 
+При передаче токена адрес GitLab должен начинаться с `https://`. В обоих режимах импорта метки проверяет `database.history.normalize_labels` до сетевых запросов и создания базы. Если в записи автора есть лишние поля или ID вне диапазона от 1 до 2⁶³ − 1, исправь файл `--labels` и повтори запуск.
+
 ```powershell
 python -m reporting.refresh --db data/uc4.sqlite --base-url https://gitlab.com --project-id 90267001 --release-map config/releases.json --labels config/actors.json
 ```
