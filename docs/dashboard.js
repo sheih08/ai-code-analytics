@@ -65,7 +65,9 @@ function apply() {
   render(0);
 }
 function choose(tag) {
-  $('filters').reset();
+  $('scope').value = 'all';
+  $('mode').value = 'history';
+  $('tag').value = 'v1';
   $('start').value = $('end').value = '2026-12-14';
   if (tag) {
     $('scope').value = 'project';
