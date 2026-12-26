@@ -14,6 +14,7 @@ data/
 *.db
 *.db-*
 *.sqlite*
+!/public_demo/demo.sqlite
 .idea/
 .vscode/
 .DS_Store
