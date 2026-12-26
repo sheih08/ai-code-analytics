@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вклад в код · UC4 Demo</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="reports.js"></script>
+<script defer src="dashboard.js"></script>
+</head>
+<body>
+<aside>
+  <div class="brand"><i><b></b><b></b><b></b></i>Вклад в код</div>
+  <nav aria-label="Разделы"></nav>
+  <form id="filters">
+    <label>Область<select id="scope"><option value="all">Все проекты</option><option value="project">UC4 Demo · 7</option></select></label>
+    <label>Время<select id="mode"><option value="history">Вся история</option><option value="release">Релиз</option><option value="dates">Период</option></select></label>
+    <label id="version">Версия<select id="tag"><option>v1</option><option>v2</option></select></label>
+    <div id="dates"><label>С даты (UTC)<input type="date" id="start" min="1970-01-01" max="9998-12-31" required></label>
+      <label>По дату включительно<input type="date" id="end" min="1970-01-01" max="9998-12-31" required></label></div>
+    <button class="primary">Применить</button>
+    <button type="button" id="reset">Сбросить</button>
+  </form>
+  <a id="download" download="uc4-report.csv">Скачать весь отчёт CSV ↓</a>
+  <small>В CSV попадут все MR из отчёта. Поиск в детализации на выгрузку не влияет.</small>
+</aside>
+<main>
+  <header><h1></h1><span>Демонстрационные данные</span></header>
+  <div id="context"></div>
+  <section id="view"></section>
+  <footer><span>UC-4 · Учебный проект</span><a href="https://github.com/sheih08/ai-code-analytics">Код на GitHub ↗</a></footer>
+  <noscript>Чтобы открыть интерактивный отчёт, включите JavaScript.</noscript>
+</main>
+</body>
+</html>
