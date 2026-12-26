@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: uc4-ai-code-analytics
+    runtime: python
+    plan: free
+    repo: https://github.com/sheih08/ai-code-analytics
+    branch: streamlit-cloud
+    autoDeployTrigger: 'off'
+    buildCommand: python -m pip install -r requirements.txt
+    startCommand: python -m streamlit run streamlit_app.py --server.address=0.0.0.0 --server.port=$PORT --server.headless=true --browser.gatherUsageStats=false
+    healthCheckPath: /_stcore/health
